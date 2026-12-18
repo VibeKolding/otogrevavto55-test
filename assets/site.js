@@ -30,6 +30,16 @@
     else { new IntersectionObserver(function (e) { var x = e[e.length - 1]; bar.classList.toggle('o5-on', x.isIntersecting && x.intersectionRatio >= .98); }, { rootMargin: '100000px 0px -100% 0px', threshold: [0, .98, 1] }).observe(act); }
   }
 
+  var hs = [].slice.call(d.querySelectorAll('image[data-h]')), hero = d.querySelector('.o5-hero-img');
+  function fill() { hs.splice(0).forEach(function (x) { x.setAttribute('href', x.getAttribute('data-h')); x.removeAttribute('data-h'); }); w.removeEventListener('scroll', fill); }
+  if (hs.length) { if (!hero || hero.complete) { fill(); } else { hero.addEventListener('load', fill); hero.addEventListener('error', fill); w.addEventListener('scroll', fill, { passive: true }); setTimeout(fill, 5000); } }
+  [].forEach.call(d.querySelectorAll('.o5-word'), function (x) {
+    if (!('IntersectionObserver' in w)) { x.classList.add('o5-on'); return; }
+    var io = new IntersectionObserver(function (e) { if (e[e.length - 1].isIntersecting) { x.classList.add('o5-on'); io.disconnect(); } }, { rootMargin: '1200px 0px' }); io.observe(x);
+  });
+  var gl = d.querySelector('.o5-fact-glow');
+  if (gl && 'IntersectionObserver' in w) { new IntersectionObserver(function (e) { gl.classList.toggle('o5-live', e[e.length - 1].intersectionRatio >= .6); }, { threshold: [0, .6] }).observe(gl); }
+
   var mn = d.getElementById('o5-menu'), mo = d.getElementById('o5-menu-o'), mx = d.getElementById('o5-menu-x');
   if (mn && mo && mx) {
     var mset = function (on, back) { mn.hidden = !on; b.classList.toggle('o5-lock', on); mo.setAttribute('aria-expanded', on ? 'true' : 'false'); if (pg && 'inert' in pg) { pg.inert = on; } if (on) { mx.focus({ preventScroll: true }); } else if (back) { mo.focus({ preventScroll: true }); } };
